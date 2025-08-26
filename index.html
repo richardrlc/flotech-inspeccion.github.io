@@ -1,0 +1,1283 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flotech Enviromental – Inspección de Vehículos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999}
+    .overlay.hidden{display:none}
+    .login-box{background:#fff;padding:20px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);width:320px}
+    .btn.primary{background:#2563eb;color:#fff}
+    .btn.success{background:#16a34a;color:#fff}
+    .btn{border:none;border-radius:8px;padding:8px 12px;font-weight:bold;cursor:pointer}
+    input{width:100%;padding:8px;margin:6px 0;border:1px solid #cbd5e0;border-radius:6px}
+    
+    :root{
+      --blue-600:#0b6efd; /* primario */
+      --blue-700:#0a58ca;
+      --blue-50:#e7f0ff; /* fondos suaves */
+      --indigo-100:#dbeafe;
+      --slate-800:#1f2937;
+      --slate-600:#475569;
+      --slate-400:#94a3b8;
+      --green-600:#16a34a;
+      --amber-600:#d97706;
+      --red-600:#dc2626;
+      --bg:#ffffff;
+      --card:#ffffff;
+      --muted:#f8fafc;
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--muted);color:var(--slate-800)}
+    a{color:var(--blue-700)}
+    .app-shell{max-width:1180px;margin:0 auto;padding:24px}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--blue-600),#1d4ed8);display:grid;place-items:center;color:#fff;font-weight:800}
+    .brand h1{font-size:18px;margin:0;font-weight:800;color:var(--blue-700)}
+    .brand small{display:block;color:var(--slate-600);font-weight:600;margin-top:2px}
+    nav{display:flex;gap:8px;align-items:center}
+    .tab{border:none;background:var(--card);padding:10px 14px;border-radius:999px;color:var(--slate-600);cursor:pointer;font-weight:600;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+    .tab.active{background:var(--blue-600);color:#fff}
+    .lang{border:none;background:#e2e8f0;color:var(--slate-800);padding:8px 12px;border-radius:10px;font-weight:700;cursor:pointer}
+
+    .card{background:var(--card);border-radius:var(--radius);box-shadow:0 10px 20px rgba(2,6,23,.06),0 2px 6px rgba(2,6,23,.06);padding:18px}
+    .grid{display:grid;gap:16px}
+    .grid.cols-2{grid-template-columns:repeat(2,1fr)}
+    .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+    @media (max-width:900px){.grid.cols-2,.grid.cols-3{grid-template-columns:1fr}}
+
+    label{font-size:12px;color:var(--slate-600);font-weight:700;letter-spacing:.02em}
+    select,input[type="text"],input[type="number"],textarea{width:100%;padding:10px 12px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;color:var(--slate-800);font:inherit}
+    textarea{min-height:64px}
+    .row{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:10px;align-items:start}
+    .row label{grid-column:1/-1;margin-top:10px}
+    .row .obs{grid-column:1/-1}
+
+    .btn{border:none;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer}
+    .btn.primary{background:var(--blue-600);color:#fff}
+    .btn.secondary{background:#e2e8f0;color:var(--slate-800)}
+    .btn.warn{background:var(--amber-600);color:#fff}
+    .btn.danger{background:var(--red-600);color:#fff}
+    .btn.success{background:var(--green-600);color:#fff}
+    .btn.icon{display:flex;align-items:center;gap:8px}
+
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--blue-50);color:var(--blue-700);font-size:12px;font-weight:700}
+    .badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700}
+    .badge.ok{background:#dcfce7;color:#166534}
+    .badge.attn{background:#fef3c7;color:#92400e}
+    .badge.bad{background:#fee2e2;color:#b91c1c}
+
+    table{width:100%;border-collapse:separate;border-spacing:0}
+    th,td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:left;font-size:14px}
+    th{color:var(--slate-600);font-weight:800}
+
+    .section-title{margin:12px 0 4px;font-size:14px;font-weight:800;color:var(--slate-800)}
+    .muted{color:var(--slate-600);font-size:12px}
+    .divider{height:1px;background:#e5e7eb;margin:12px 0}
+    .hidden{display:none!important}
+
+    /* Dialog overlay (simple) */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:998}
+
+    /* Toast */
+    .toast{position:fixed;right:16px;bottom:16px;background:#111827;color:#fff;padding:10px 14px;border-radius:12px;opacity:0;transform:translateY(8px);transition:.25s}
+    .toast.show{opacity:1;transform:translateY(0)}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <div class="logo">FE</div>
+        <div>
+          <h1 data-i18n="brand">Flotech Enviromental</h1>
+          <small data-i18n="brand_sub">Sistema de Inspección Pre-Operacional (Pre-Trip)</small>
+        </div>
+      </div>
+      <nav>
+        <button class="tab active" data-tab="inspeccion" data-i18n="tab_inspeccion">Inspección</button>
+        <button class="tab" data-tab="admin" data-i18n="tab_admin">Administrador</button>
+        <button class="tab" data-tab="ayuda" data-i18n="tab_ayuda">Ayuda</button>
+        <button class="lang" id="btnLang" aria-label="Cambiar idioma">EN</button>
+      </nav>
+    </header>
+
+    <!-- Pestaña: Inspección -->
+    <section id="tab-inspeccion" class="grid" style="gap:20px">
+
+      <!-- Paso 1: Selección -->
+      <div class="card" id="card-setup">
+        <div class="pill"><span data-i18n="paso12">Paso 1 de 2 · Selección</span></div>
+        <h2 style="margin:8px 0 16px" data-i18n="titulo_setup">Empleado, Vehículo y Sucursal</h2>
+        <div class="grid cols-3">
+          <div>
+            <label data-i18n="lbl_empleado">Empleado</label>
+            <select id="selEmpleado"></select>
+            <div class="muted" style="margin-top:6px" data-i18n="ayuda_empleados">100 empleados de ejemplo (editable en Admin)</div>
+          </div>
+          <div>
+            <label data-i18n="lbl_tipo">Tipo de Vehículo</label>
+            <select id="selTipo"></select>
+          </div>
+          <div>
+            <label data-i18n="lbl_id">ID del Vehículo</label>
+            <select id="selId"></select>
+            <div class="muted" style="margin-top:6px" id="hintIds">PK01..PK100, VT01..VT100, TV01..TV100, etc.</div>
+          </div>
+        </div>
+        <div class="grid cols-3" style="margin-top:12px">
+          <div>
+            <label data-i18n="lbl_sucursal">Sucursal</label>
+            <select id="selSucursal">
+              <option>Tampa</option>
+              <option>Miami</option>
+              <option>Orlando</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="lbl_fecha_auto">Fecha de Inspección (auto)</label>
+            <input id="inpFecha" type="text" readonly>
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:8px">
+            <button class="btn secondary" id="btnContinuar" data-i18n="btn_continuar">Continuar a Inspección</button>
+            <button class="btn" id="btnCargarBorrador" data-i18n="btn_cargar_borrador">Cargar último borrador</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paso 2: Formulario de Inspección -->
+      <div class="card hidden" id="card-form">
+        <div class="pill"><span data-i18n="paso22">Paso 2 de 2 · Inspección</span></div>
+        <div class="grid cols-2" style="margin-top:10px">
+          <div>
+            <div class="section-title" data-i18n="membrete">Membrete</div>
+            <div class="grid cols-2">
+              <div>
+                <label data-i18n="lbl_empresa">Empresa</label>
+                <input type="text" value="Flotech Enviromental" readonly>
+              </div>
+              <div>
+                <label data-i18n="lbl_empleado">Empleado</label>
+                <input id="hdrEmpleado" type="text" readonly>
+              </div>
+              <div>
+                <label data-i18n="lbl_tipo_simple">Tipo</label>
+                <input id="hdrTipo" type="text" readonly>
+              </div>
+              <div>
+                <label data-i18n="lbl_id_simple">ID</label>
+                <input id="hdrId" type="text" readonly>
+              </div>
+              <div>
+                <label data-i18n="lbl_sucursal">Sucursal</label>
+                <input id="hdrSucursal" type="text" readonly>
+              </div>
+              <div>
+                <label data-i18n="lbl_fecha_simple">Fecha</label>
+                <input id="hdrFecha" type="text" readonly>
+              </div>
+              <div>
+                <label data-i18n="lbl_odo">Odómetro (mi)</label>
+                <input id="inpOdo" type="number" min="0" placeholder="Ej. 45210" />
+              </div>
+              <div>
+                <label data-i18n="lbl_fuelcard">Tarjeta de combustible presente</label>
+                <select id="selFuelCard">
+                  <option value="si" data-i18n="opt_si_fisico">Sí (estado físico)</option>
+                  <option value="no" data-i18n="opt_no">No</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="section-title" data-i18n="acciones">Acciones</div>
+            <div class="grid">
+              <button class="btn secondary" id="btnGuardarBorrador" data-i18n="guardar_borrador">Guardar borrador</button>
+              <button class="btn primary" id="btnGuardar" data-i18n="guardar_inspeccion">Guardar inspección</button>
+              <div class="divider"></div>
+              <button class="btn success" id="btnFinalizarShare" data-i18n="finalizar_compartir">Finalizar y Compartir (PDF)</button>
+              <small class="muted" data-i18n="ayuda_compartir">Abre correo o WhatsApp con el PDF listo para enviar (si es compatible) o un enlace de descarga.</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <h3 id="tituloChecklist" style="margin:0 0 8px">Checklist</h3>
+        <div id="checklist"></div>
+      </div>
+    </section>
+
+    <!-- Pestaña: Admin -->
+    <section id="tab-admin" class="grid hidden" style="gap:20px">
+      <div class="grid cols-3">
+        <div class="card">
+          <div class="section-title" data-i18n="indicadores">Indicadores</div>
+          <div class="grid cols-2">
+            <div class="pill"><span data-i18n="alertas">Alertas</span> <span id="kpiAlertas" class="badge bad" style="margin-left:6px">0</span></div>
+            <div class="pill"><span data-i18n="inspecciones">Inspecciones</span> <span id="kpiInsps" class="badge ok" style="margin-left:6px">0</span></div>
+          </div>
+          <canvas id="chartTop"></canvas>
+        </div>
+        <div class="card">
+          <div class="section-title" data-i18n="prog_mant">Programación de Mantenimientos</div>
+          <div class="grid">
+            <label data-i18n="umbral_aceite">Umbral cambio de aceite (mi)</label>
+            <input id="cfgOil" type="number" min="1000" value="5000">
+            <label data-i18n="umbral_tire">Umbral rotación de neumáticos (mi)</label>
+            <input id="cfgTire" type="number" min="1000" value="6000">
+            <button class="btn primary" id="btnGuardarCfg" data-i18n="guardar_config">Guardar configuración</button>
+          </div>
+          <div class="divider"></div>
+          <div class="grid">
+            <label data-i18n="reg_mant">Registrar mantenimiento realizado</label>
+            <div class="grid cols-3">
+              <select id="mntVeh"></select>
+              <select id="mntTipo">
+                <option value="oil" data-i18n="op_m_oil">Cambio de aceite</option>
+                <option value="tire" data-i18n="op_m_tire">Rotación neumáticos</option>
+              </select>
+              <button class="btn secondary" id="btnMntDone" data-i18n="marcar_realizado">Marcar como realizado</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title" data-i18n="datos_maestros">Datos Maestros</div>
+          <h4 style="margin:8px 0" data-i18n="empleados">Empleados</h4>
+          <div class="grid cols-3">
+            <input id="empNombre" placeholder="Nombre y Apellido">
+            <button class="btn secondary" id="btnEmpAdd" data-i18n="agregar">Agregar</button>
+            <button class="btn warn" id="btnEmpReset" data-i18n="restaurar_demo">Restaurar 100 demo</button>
+          </div>
+          <div class="divider"></div>
+          <h4 style="margin:8px 0" data-i18n="vehiculos">Vehículos</h4>
+          <div class="grid cols-3">
+            <select id="vehTipoAdm"></select>
+            <input id="vehIdAdm" placeholder="Ej. PK101">
+            <button class="btn secondary" id="btnVehAdd" data-i18n="agregar">Agregar</button>
+          </div>
+          <small class="muted" id="vehHint">Por defecto 100 IDs por tipo (PK01..PK100 / VT01..VT100 / TV01..TV100, etc.). Puede agregar o quitar.</small>
+          <div class="divider"></div>
+          <button class="btn danger" id="btnLimpiarTodo" data-i18n="borrar_todo">Borrar TODA la data local</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" data-i18n="historial">Historial de Inspecciones</div>
+        <div class="grid cols-3" style="margin-bottom:8px">
+          <input id="filtroTexto" placeholder="Filtrar por empleado, vehículo o sucursal">
+          <input id="filtroDesde" type="date">
+          <input id="filtroHasta" type="date">
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="th_fecha">Fecha</th>
+              <th data-i18n="th_empleado">Empleado</th>
+              <th data-i18n="th_vehiculo">Vehículo</th>
+              <th data-i18n="th_sucursal">Sucursal</th>
+              <th data-i18n="th_odo">Odo</th>
+              <th data-i18n="th_alertas">Alertas</th>
+              <th data-i18n="th_acciones">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tblInsps"></tbody>
+        </table>
+      </div>
+    
+        <!-- Gestión de Administradores -->
+        <div class="card">
+          <div class="section-title">Administración de Usuarios</div>
+          <div class="grid cols-2">
+            <div>
+              <div style="font-weight:bold; margin-bottom:6px">Cambiar contraseña</div>
+              <input type="password" id="oldPass" placeholder="Contraseña actual">
+              <input type="password" id="newPass" placeholder="Nueva contraseña">
+              <button class="btn success" id="btnChangePass">Cambiar</button>
+            </div>
+            <div>
+              <div style="font-weight:bold; margin-bottom:6px">Agregar nuevo admin</div>
+              <input type="text" id="newUser" placeholder="Usuario">
+              <input type="password" id="newUserPass" placeholder="Contraseña">
+              <button class="btn primary" id="btnAddAdmin">Agregar</button>
+            </div>
+          </div>
+        </div>
+</section>
+
+    <!-- Pestaña: Ayuda -->
+    <section id="tab-ayuda" class="grid hidden">
+      <div class="card">
+        <h3 data-i18n="como_usar_t">Cómo usar</h3>
+        <ol id="olHelp">
+          <li data-i18n="help1">Seleccione empleado, tipo de vehículo, ID y sucursal. La fecha se asigna automáticamente.</li>
+          <li data-i18n="help2">Complete Odómetro y el estado de la tarjeta de combustible.</li>
+          <li data-i18n="help3">Revise cada ítem del checklist (OK / Atención / Dañado o Falta) y deje observaciones si corresponde.</li>
+          <li data-i18n="help4">Guarde como borrador o <b>Guardar inspección</b>. Al finalizar use <b>Finalizar y Compartir</b> para abrir correo o WhatsApp con el PDF o un enlace listo.</li>
+          <li data-i18n="help5">En <b>Administrador</b> revise el historial, programe mantenimientos y administre empleados/vehículos.</li>
+        </ol>
+        <p class="muted" data-i18n="demo_local">Demostración 100% local (LocalStorage). Lista para publicar en GitHub Pages. Puede conectarse a un backend REST en el futuro.</p>
+      </div>
+    </section>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <!-- Chart.js para gráficas -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- html2canvas + jsPDF para PDF -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <script>
+  // ========= Utilidades =========
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => Array.from(document.querySelectorAll(sel));
+  const toast = (msg)=>{ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200)}
+  const todayStr = ()=> new Date().toLocaleString(getLang()==='en'?'en-US':'es-ES', { dateStyle:'medium', timeStyle:'short' });
+  const pad=(n)=> String(n).padStart(2,'0');
+
+  // ========= Idiomas =========
+  const I18N = {
+    es: {
+      brand: "Flotech Enviromental",
+      brand_sub: "Sistema de Inspección Pre-Operacional (Pre-Trip)",
+      tab_inspeccion:"Inspección", tab_admin:"Administrador", tab_ayuda:"Ayuda",
+      paso12:"Paso 1 de 2 · Selección", titulo_setup:"Empleado, Vehículo y Sucursal",
+      lbl_empleado:"Empleado", ayuda_empleados:"100 empleados de ejemplo (editable en Admin)",
+      lbl_tipo:"Tipo de Vehículo", lbl_id:"ID del Vehículo",
+      lbl_sucursal:"Sucursal", lbl_fecha_auto:"Fecha de Inspección (auto)",
+      btn_continuar:"Continuar a Inspección", btn_cargar_borrador:"Cargar último borrador",
+      paso22:"Paso 2 de 2 · Inspección", membrete:"Membrete",
+      lbl_tipo_simple:"Tipo", lbl_id_simple:"ID", lbl_fecha_simple:"Fecha",
+      lbl_odo:"Odómetro (mi)", lbl_fuelcard:"Tarjeta de combustible presente",
+      opt_si_fisico:"Sí (estado físico)", opt_no:"No",
+      acciones:"Acciones", guardar_borrador:"Guardar borrador", guardar_inspeccion:"Guardar inspección",
+      finalizar_compartir:"Finalizar y Compartir (PDF)",
+      ayuda_compartir:"Abre correo o WhatsApp con el PDF listo para enviar (si es compatible) o un enlace de descarga.",
+      indicadores:"Indicadores", alertas:"Alertas", inspecciones:"Inspecciones",
+      prog_mant:"Programación de Mantenimientos", umbral_aceite:"Umbral cambio de aceite (mi)", umbral_tire:"Umbral rotación de neumáticos (mi)",
+      guardar_config:"Guardar configuración", reg_mant:"Registrar mantenimiento realizado",
+      op_m_oil:"Cambio de aceite", op_m_tire:"Rotación neumáticos", marcar_realizado:"Marcar como realizado",
+      datos_maestros:"Datos Maestros", empleados:"Empleados", agregar:"Agregar", restaurar_demo:"Restaurar 100 demo",
+      vehiculos:"Vehículos", borrar_todo:"Borrar TODA la data local",
+      historial:"Historial de Inspecciones", th_fecha:"Fecha", th_empleado:"Empleado", th_vehiculo:"Vehículo", th_sucursal:"Sucursal", th_odo:"Odo", th_alertas:"Alertas", th_acciones:"Acciones",
+      como_usar_t:"Cómo usar", help1:"Seleccione empleado, tipo de vehículo, ID y sucursal. La fecha se asigna automáticamente.",
+      help2:"Complete Odómetro y el estado de la tarjeta de combustible.",
+      help3:"Revise cada ítem del checklist (OK / Atención / Dañado o Falta) y deje observaciones si corresponde.",
+      help4:"Guarde como borrador o Guardar inspección. Al finalizar use Finalizar y Compartir para abrir correo o WhatsApp con el PDF o un enlace listo.",
+      help5:"En Administrador revise el historial, programe mantenimientos y administre empleados/vehículos.",
+      demo_local:"Demostración 100% local (LocalStorage). Lista para publicar en GitHub Pages. Puede conectarse a un backend REST en el futuro.",
+      // Share dialog
+      compartir_t:"Compartir reporte",
+      abrir_correo:"Abrir correo",
+      abrir_wa:"Abrir WhatsApp",
+      descargar_pdf:"Descargar PDF",
+      cerrar:"Cerrar",
+      // Alerts
+      borrador_ok:"Borrador guardado",
+      borrador_nook:"No hay borrador",
+      borrador_load_ok:"Borrador cargado",
+      borrador_load_fail:"No se pudo cargar el borrador",
+      insp_guardada:"Inspección guardada",
+      insp_lista:"Reporte finalizado y listo para compartir",
+      confirmar_del:"¿Eliminar inspección?",
+      rest_demo_q:"¿Restaurar lista demo de 100 empleados?",
+      borrar_todo_q:"Esto borrará TODA la data local, ¿continuar?",
+      alertas_prev:"Alertas preventivas para",
+      // Table row buttons
+      ver:"Ver", eliminar:"Eliminar",
+    },
+    en: {
+      brand: "Flotech Enviromental",
+      brand_sub: "Pre-Operational Inspection System (Pre-Trip)",
+      tab_inspeccion:"Inspection", tab_admin:"Admin", tab_ayuda:"Help",
+      paso12:"Step 1 of 2 · Selection", titulo_setup:"Employee, Vehicle and Branch",
+      lbl_empleado:"Employee", ayuda_empleados:"100 sample employees (editable in Admin)",
+      lbl_tipo:"Vehicle Type", lbl_id:"Vehicle ID",
+      lbl_sucursal:"Branch", lbl_fecha_auto:"Inspection Date (auto)",
+      btn_continuar:"Continue to Inspection", btn_cargar_borrador:"Load last draft",
+      paso22:"Step 2 of 2 · Inspection", membrete:"Header",
+      lbl_tipo_simple:"Type", lbl_id_simple:"ID", lbl_fecha_simple:"Date",
+      lbl_odo:"Odometer (mi)", lbl_fuelcard:"Fuel card present",
+      opt_si_fisico:"Yes (physical)", opt_no:"No",
+      acciones:"Actions", guardar_borrador:"Save draft", guardar_inspeccion:"Save inspection",
+      finalizar_compartir:"Finish & Share (PDF)",
+      ayuda_compartir:"Opens Email or WhatsApp with PDF ready to send (if supported) or a download link.",
+      indicadores:"Indicators", alertas:"Alerts", inspecciones:"Inspections",
+      prog_mant:"Maintenance Scheduling", umbral_aceite:"Oil change threshold (mi)", umbral_tire:"Tire rotation threshold (mi)",
+      guardar_config:"Save settings", reg_mant:"Log maintenance performed",
+      op_m_oil:"Oil change", op_m_tire:"Tire rotation", marcar_realizado:"Mark as done",
+      datos_maestros:"Master Data", empleados:"Employees", agregar:"Add", restaurar_demo:"Restore 100 demo",
+      vehiculos:"Vehicles", borrar_todo:"Delete ALL local data",
+      historial:"Inspection History", th_fecha:"Date", th_empleado:"Employee", th_vehiculo:"Vehicle", th_sucursal:"Branch", th_odo:"Odo", th_alertas:"Alerts", th_acciones:"Actions",
+      como_usar_t:"How to use", help1:"Select employee, vehicle type, ID and branch. Date is assigned automatically.",
+      help2:"Fill in Odometer and fuel card status.",
+      help3:"Review each checklist item (OK / Attention / Damaged/Missing) and leave notes if needed.",
+      help4:"Save as draft or Save inspection. When done, use Finish & Share to open Email/WhatsApp with the PDF or a ready link.",
+      help5:"In Admin, review history, schedule maintenance and manage employees/vehicles.",
+      demo_local:"100% local demo (LocalStorage). Ready for GitHub Pages. Can connect to a REST backend later.",
+      // Share dialog
+      compartir_t:"Share report",
+      abrir_correo:"Open Email",
+      abrir_wa:"Open WhatsApp",
+      descargar_pdf:"Download PDF",
+      cerrar:"Close",
+      // Alerts
+      borrador_ok:"Draft saved",
+      borrador_nook:"No draft found",
+      borrador_load_ok:"Draft loaded",
+      borrador_load_fail:"Could not load draft",
+      insp_guardada:"Inspection saved",
+      insp_lista:"Report finalized and ready to share",
+      confirmar_del:"Delete inspection?",
+      rest_demo_q:"Restore 100 employees demo list?",
+      borrar_todo_q:"This will erase ALL local data, continue?",
+      alertas_prev:"Preventive alerts for",
+      // Table row buttons
+      ver:"View", eliminar:"Delete",
+    }
+  };
+  const getLang = ()=> localStorage.getItem('fe_lang') || 'es';
+  function setLang(lang){
+    localStorage.setItem('fe_lang', lang);
+    document.documentElement.lang = lang==='en' ? 'en' : 'es';
+    // Texts
+    $$('[data-i18n]').forEach(el=>{
+      const key=el.getAttribute('data-i18n');
+      if(I18N[lang][key]) el.textContent = I18N[lang][key];
+    });
+    // Botón idioma
+    $('#btnLang').textContent = lang==='en' ? 'ES' : 'EN';
+    // Refecha
+    $('#inpFecha').value = todayStr();
+    // Rebuild tipos select (labels por idioma)
+    buildTipoOptions();
+    // Si el form está corriendo, actualizar header tipo
+    const tval=$('#selTipo').value; if(tval) updateHdrTipoLabel(tval);
+    // Hint IDs
+    $('#hintIds').textContent = lang==='en'
+      ? 'PK01..PK100, VT01..VT100, TV01..TV100, etc.'
+      : 'PK01..PK100, VT01..VT100, TV01..TV100, etc.';
+    // Ayuda veh
+    $('#vehHint').textContent = lang==='en'
+      ? 'By default 100 IDs per type (PK01..PK100 / VT01..VT100 / TV01..TV100, etc.). You can add or remove.'
+      : 'Por defecto 100 IDs por tipo (PK01..PK100 / VT01..VT100 / TV01..TV100, etc.). Puede agregar o quitar.';
+    // Si checklist visible, reconstruir según idioma actual
+    if(!$('#card-form').classList.contains('hidden')){
+      buildChecklist($('#selTipo').value);
+    }
+  }
+  $('#btnLang').onclick = ()=> setLang(getLang()==='es'?'en':'es');
+
+  // ========= Datos Iniciales =========
+  const DEMO_EMP = Array.from({length:100}, (_,i)=>{
+    const first = [
+      'Carlos','María','José','Ana','Luis','Laura','Jorge','Lucía','Pedro','Elena',
+      'Ricardo','Sofía','Andrés','Gabriela','Miguel','Valentina','Raúl','Daniela','Héctor','Camila',
+      'Cristian','Verónica','Fernando','Paola','Santiago','Isabel','Emilio','Rosa','Julián','Patricia',
+      'Alberto','Mónica','Iván','Natalia','Óscar','Pilar','Rubén','Claudia','Germán','Marina',
+      'Hugo','Noelia','Adrián','Carmen','Fabián','Teresa','Bruno','Daniel','Sara','Diego'
+    ][i%50];
+    const last = [
+      'González','Rodríguez','López','Martínez','Sánchez','Pérez','Gómez','Díaz','Vásquez','Torres',
+      'Ramírez','Flores','Acosta','Molina','Castro','Rojas','Silva','Ortega','Herrera','Navarro',
+      'Vega','Bautista','Ibarra','Campos','Cruz','Aguilar','Chávez','Cabrera','Reyes','Morales',
+      'Méndez','Arias','Suárez','Nieto','Salazar','Luna','Valdez','Peña','Fuentes','Solís',
+      'Escobar','Cortés','Pinto','Calderón','Ponce','Carrillo','Cordero','Mejía','Delgado','Bravo'
+    ][(i*3)%50];
+    return `${first} ${last}`;
+  });
+
+  // Tipos de vehículo (8 tipos)
+  const TYPES = [
+    {key:'pkup',  prefix:'PK', es:'Pickup',            en:'Pickup'},
+    {key:'vactor',prefix:'VT', es:'Vactor Truck',      en:'Vactor Truck'},
+    {key:'tv',    prefix:'TV', es:'TV Truck',          en:'TV Truck'},
+    {key:'cisterna', prefix:'CT', es:'Camión Cisterna', en:'Tanker Truck'},
+    {key:'excav', prefix:'EX', es:'Excavadora',        en:'Excavator'},
+    {key:'retro', prefix:'RE', es:'Retroexcavadora',   en:'Backhoe Loader'},
+    {key:'grua',  prefix:'GR', es:'Grúa',              en:'Crane'},
+    {key:'camioneta', prefix:'CA', es:'Camioneta',     en:'Van/Pickup'}
+  ];
+  const typeByKey = Object.fromEntries(TYPES.map(t=>[t.key,t]));
+
+  const genIds = (prefix,count=8)=> Array.from({length:count},(_,i)=> `${prefix}${pad(i+1)}`);
+
+  const defaultState = () => ({
+    empleados: DEMO_EMP,
+    vehiculos: Object.fromEntries(TYPES.map(t=> [t.key, genIds(t.prefix,100)] )),
+    config: { oilMiles: 5000, tireMiles: 6000 },
+    maint: { oil: {}, tire: {} }, // últimos odómetros por vehículo cuando se realizó
+    inspecciones: []
+  });
+
+  let db = JSON.parse(localStorage.getItem('fe_db')||'null') || defaultState();
+
+  // ====== Migración: asegurar 100 IDs por tipo ======
+  (function migrateVehiculosTo100(){
+    let changed=false;
+    TYPES.forEach(t=>{
+      let arr = (db.vehiculos && db.vehiculos[t.key]) ? db.vehiculos[t.key] : [];
+      if(!Array.isArray(arr) || arr.length < 100){
+        db.vehiculos = db.vehiculos || {};
+        db.vehiculos[t.key] = genIds(t.prefix,100);
+        changed = true;
+      }
+    });
+    if(changed) saveDB();
+  })();
+
+  const saveDB=()=> localStorage.setItem('fe_db', JSON.stringify(db));
+
+  // ========= Tabs =========
+  $$('.tab').forEach(b=> b.onclick = ()=>{
+    const tab=b.dataset.tab;
+    if(tab==='admin' && !isLogged()){
+      openLoginModal();
+      return;
+    }
+    $$('.tab').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    ['inspeccion','admin','ayuda'].forEach(id=> $('#tab-'+id).classList.add('hidden'));
+    $('#tab-'+tab).classList.remove('hidden');
+    if(tab==='admin') renderAdmin();
+  });
+  // ========= Setup inicial =========
+  function buildTipoOptions(){
+    const sel=$('#selTipo'); const lang=getLang();
+    const cur=sel.value;
+    sel.innerHTML='';
+    TYPES.forEach(t=>{
+      const opt=document.createElement('option');
+      opt.value = t.key;
+      opt.textContent = lang==='en'?t.en:t.es;
+      sel.appendChild(opt);
+    });
+    // Admin select tipos
+    const adm=$('#vehTipoAdm'); const curAdm=adm.value;
+    adm.innerHTML='';
+    TYPES.forEach(t=>{
+      const opt=document.createElement('option');
+      opt.value = t.key;
+      opt.textContent = (getLang()==='en'?t.en:t.es);
+      adm.appendChild(opt);
+    });
+    // Restaurar selección si existía
+    if(cur) sel.value = cur;
+    if(curAdm) $('#vehTipoAdm').value = curAdm;
+  }
+  function loadEmpleadoOptions(){
+    const sel=$('#selEmpleado'); sel.innerHTML='';
+    db.empleados.forEach((n,i)=>{
+      const opt=document.createElement('option'); opt.value=n; opt.textContent=`${pad(i+1)} · ${n}`; sel.appendChild(opt);
+    });
+  }
+  function loadVehiculoIds(){
+    const tipo=$('#selTipo').value; const sel=$('#selId'); sel.innerHTML='';
+    (db.vehiculos[tipo]||[]).forEach(id=>{ const o=document.createElement('option'); o.value=id; o.textContent=id; sel.appendChild(o); });
+  }
+  function initSetupCard(){
+    buildTipoOptions();
+    loadEmpleadoOptions(); loadVehiculoIds();
+    $('#selTipo').onchange=()=>{ loadVehiculoIds(); updateHdrTipoLabel($('#selTipo').value); };
+    $('#inpFecha').value=todayStr();
+    $('#btnContinuar').onclick=()=> startForm();
+    $('#btnCargarBorrador').onclick=loadDraft;
+  }
+
+  function updateHdrTipoLabel(tipoKey){
+    const t = typeByKey[tipoKey]; if(!t) return;
+    const label = (getLang()==='en'?t.en:t.es);
+    $('#hdrTipo').value = label;
+    $('#tituloChecklist').textContent = `Checklist · ${label}`;
+  }
+
+  // ========= Checklist por tipo (ES/EN) =========
+  const ITEMS_ES = {
+    pkup: [
+      {h:'Exterior', i:[
+        'Luces (bajas/altas/stop/intermitentes)',
+        'Espejos y parabrisas (limpios, sin grietas)',
+        'Llantas (presión, desgaste, tuercas)',
+        'Limpiaparabrisas y líquido',
+        'Bocina y cinturones de seguridad'
+      ]},
+      {h:'Fluidos y Motor', i:[
+        'Aceite de motor (nivel/fugas)',
+        'Refrigerante (nivel/mangueras)',
+        'Freno (nivel)',
+        'Dirección hidráulica (nivel)',
+        'Fugas visibles (motor/transmisión)'
+      ]},
+      {h:'Frenos y Rodamiento', i:[
+        'Frenos (funcionamiento)',
+        'Suspensión (ruidos/anomalías)',
+        'Estado general del chasis'
+      ]},
+      {h:'Seguridad', i:[
+        'Extintor / triángulos / botiquín',
+        'Documentos (registro/seguro)'
+      ]}
+    ],
+    vactor: [
+      {h:'Chasis y Motor', i:[
+        'Luces y señalización',
+        'Llantas y tuercas',
+        'Fugas motor/transmisión',
+        'Frenos y suspensión'
+      ]},
+      {h:'Sistema de Vacío', i:[
+        'Soplador/Ventilador (PTO) operación',
+        'Tanque de escombros (sellos/puertas)',
+        'Brazo/boom y mangueras (daños/fugas)',
+        'Vacuómetro y controles'
+      ]},
+      {h:'Agua/Jetter', i:[
+        'Bomba de agua (presión/fugas)',
+        'Carrete y boquillas',
+        'Tanques de agua (nivel/fugas)'
+      ]},
+      {h:'Hidráulico y Seguridad', i:[
+        'Sistema hidráulico (mangueras/fugas)',
+        'Interlocks y paro de emergencia',
+        'Equipos de seguridad y EPP'
+      ]}
+    ],
+    tv: [
+      {h:'Chasis', i:[
+        'Luces, llantas y frenos',
+        'Batería y alternador',
+        'Fugas visibles'
+      ]},
+      {h:'Energía', i:[
+        'Generador/Inversor (operación)',
+        'Tomas eléctricas y cableado',
+        'UPS/Protecciones'
+      ]},
+      {h:'Sistema CCTV', i:[
+        'Cámara/Carrete (alimentación/retracción)',
+        'Cabezal y foco de cámara',
+        'Monitores y grabación'
+      ]},
+      {h:'Seguridad', i:[
+        'EPP y señalización',
+        'Extintor y botiquín'
+      ]}
+    ],
+    cisterna: [
+      {h:'Chasis', i:['Luces y señalización','Neumáticos y tuercas','Frenos','Suspensión']},
+      {h:'Tanque', i:['Válvulas y sellos','Fugas visibles','Indicadores de nivel']},
+      {h:'Seguridad', i:['Conos/señalización','Extintor y botiquín','EPP']}
+    ],
+    excav: [
+      {h:'Estructura', i:['Brazo y balde','Pasadores y holguras','Orugas/Llantas']},
+      {h:'Fluidos', i:['Aceite motor','Hidráulico','Refrigerante','Fugas visibles']},
+      {h:'Cabina', i:['Cinturón','Indicadores','Bocina y luces']}
+    ],
+    retro: [
+      {h:'Estructura', i:['Cargador frontal','Retro (brazo/cubo)','Neumáticos']},
+      {h:'Fluidos', i:['Aceite motor','Hidráulico','Frenos','Fugas visibles']},
+      {h:'Seguridad', i:['Cinturón','Luces','Conos/EPP']}
+    ],
+    grua: [
+      {h:'Chasis', i:['Luces','Frenos','Neumáticos']},
+      {h:'Superestructura', i:['Pluma','Cable y gancho','Contrapesos']},
+      {h:'Seguridad', i:['Limitadores/interlocks','Paro de emergencia','Extintor/EPP']}
+    ],
+    camioneta: [
+      {h:'Exterior', i:['Luces','Llantas','Parabrisas/limpiaparabrisas']},
+      {h:'Motor', i:['Aceite','Refrigerante','Fugas visibles']},
+      {h:'Seguridad', i:['Cinturón','Extintor/kit','Documentos']}
+    ]
+  };
+  const ITEMS_EN = {
+    pkup: [
+      {h:'Exterior', i:[
+        'Lights (low/high/stop/turn)',
+        'Mirrors & windshield (clean, no cracks)',
+        'Tires (pressure, wear, lugs)',
+        'Wipers & fluid',
+        'Horn & seatbelts'
+      ]},
+      {h:'Fluids & Engine', i:[
+        'Engine oil (level/leaks)',
+        'Coolant (level/hoses)',
+        'Brake fluid (level)',
+        'Power steering (level)',
+        'Visible leaks (engine/transmission)'
+      ]},
+      {h:'Brakes & Running Gear', i:[
+        'Brakes (operation)',
+        'Suspension (noises/anomalies)',
+        'Chassis general condition'
+      ]},
+      {h:'Safety', i:[
+        'Extinguisher / triangles / first aid',
+        'Documents (registration/insurance)'
+      ]}
+    ],
+    vactor: [
+      {h:'Chassis & Engine', i:['Lights & signaling','Tires & lugs','Engine/transmission leaks','Brakes & suspension']},
+      {h:'Vacuum System', i:['Blower/Fan (PTO) operation','Debris tank (seals/doors)','Boom & hoses (damage/leaks)','Vacuum gauge & controls']},
+      {h:'Water/Jetter', i:['Water pump (pressure/leaks)','Reel & nozzles','Water tanks (level/leaks)']},
+      {h:'Hydraulic & Safety', i:['Hydraulic system (hoses/leaks)','Interlocks & E-stop','Safety gear & PPE']}
+    ],
+    tv: [
+      {h:'Chassis', i:['Lights, tires & brakes','Battery & alternator','Visible leaks']},
+      {h:'Power', i:['Generator/Inverter (operation)','Outlets & wiring','UPS/Protections']},
+      {h:'CCTV System', i:['Camera/Reel (feed/retract)','Camera head & light','Monitors & recording']},
+      {h:'Safety', i:['PPE & signage','Extinguisher & first aid']}
+    ],
+    cisterna: [
+      {h:'Chassis', i:['Lights & signaling','Tires & lugs','Brakes','Suspension']},
+      {h:'Tank', i:['Valves & seals','Visible leaks','Level indicators']},
+      {h:'Safety', i:['Cones/signage','Extinguisher & kit','PPE']}
+    ],
+    excav: [
+      {h:'Structure', i:['Arm & bucket','Pins & play','Tracks/Tires']},
+      {h:'Fluids', i:['Engine oil','Hydraulic','Coolant','Visible leaks']},
+      {h:'Cabin', i:['Seatbelt','Indicators','Horn & lights']}
+    ],
+    retro: [
+      {h:'Structure', i:['Front loader','Backhoe (arm/bucket)','Tires']},
+      {h:'Fluids', i:['Engine oil','Hydraulic','Brakes','Visible leaks']},
+      {h:'Safety', i:['Seatbelt','Lights','Cones/PPE']}
+    ],
+    grua: [
+      {h:'Chassis', i:['Lights','Brakes','Tires']},
+      {h:'Superstructure', i:['Boom','Wire & hook','Counterweights']},
+      {h:'Safety', i:['Limiters/interlocks','Emergency stop','Extinguisher/PPE']}
+    ],
+    camioneta: [
+      {h:'Exterior', i:['Lights','Tires','Windshield/wipers']},
+      {h:'Engine', i:['Oil','Coolant','Visible leaks']},
+      {h:'Safety', i:['Seatbelt','Extinguisher/kit','Documents']}
+    ]
+  };
+
+  function itemsFor(tipo){ return getLang()==='en' ? ITEMS_EN[tipo] : ITEMS_ES[tipo]; }
+
+  function buildChecklist(tipo){
+    const host=$('#checklist'); host.innerHTML='';
+    const SRC = itemsFor(tipo);
+    SRC.forEach((sec,si)=>{
+      const section=document.createElement('div');
+      section.className='card'; section.style.marginBottom='12px';
+      const h=document.createElement('div'); h.className='section-title'; h.textContent=sec.h; section.appendChild(h);
+
+      // header row
+      const hdr=document.createElement('div'); hdr.className='row muted';
+      hdr.innerHTML = `<div><b>Ítem / Item</b></div><div><b>Estado / Status</b></div><div><b>Crítico</b></div><div><b>Foto (URL)</b></div>`;
+      section.appendChild(hdr);
+
+      sec.i.forEach((item,ii)=>{
+        const row=document.createElement('div'); row.className='row';
+        row.dataset.key = `${si}-${ii}`;
+        row.innerHTML = `
+          <div>${item}</div>
+          <div>
+            <select class="estado">
+              <option value="OK">OK</option>
+              <option value="ATENCION">${getLang()==='en'?'Attention':'Atención'}</option>
+              <option value="FALLA">${getLang()==='en'?'Damaged/Missing':'Dañado/Falta'}</option>
+            </select>
+          </div>
+          <div>
+            <select class="critico">
+              <option value="no">${getLang()==='en'?'No':'No'}</option>
+              <option value="si">${getLang()==='en'?'Yes':'Sí'}</option>
+            </select>
+          </div>
+          <div>
+            <input class="foto" placeholder="https://... (opcional/optional)" />
+          </div>
+          <label>${getLang()==='en'?'Observations':'Observaciones'}</label>
+          <textarea class="obs" placeholder="${getLang()==='en'?'Item specific notes':'Notas específicas del ítem'}"></textarea>
+        `;
+        section.appendChild(row);
+      });
+      host.appendChild(section);
+    });
+  }
+
+  function startForm(){
+    const empleado=$('#selEmpleado').value;
+    const tipo=$('#selTipo').value;
+    const id=$('#selId').value;
+    const sucursal=$('#selSucursal').value;
+    const fecha=$('#inpFecha').value;
+
+    $('#hdrEmpleado').value=empleado;
+    updateHdrTipoLabel(tipo);
+    $('#hdrId').value=id;
+    $('#hdrSucursal').value=sucursal;
+    $('#hdrFecha').value=fecha;
+
+    buildChecklist(tipo);
+
+    $('#card-setup').classList.add('hidden');
+    $('#card-form').classList.remove('hidden');
+  }
+
+  // ========= Borradores =========
+  function currentKey(){
+    return ['draft', $('#selEmpleado').value, $('#selTipo').value, $('#selId').value].join(':');
+  }
+  function captureForm(){
+    const tipo = $('#selTipo').value;
+    const rec = {
+      ts: Date.now(),
+      fecha: $('#hdrFecha').value,
+      empleado: $('#hdrEmpleado').value,
+      tipo,
+      id: $('#hdrId').value,
+      sucursal: $('#hdrSucursal').value,
+      odometro: Number($('#inpOdo').value||0),
+      fuelCard: $('#selFuelCard').value,
+      items: []
+    };
+    const SRC = itemsFor(tipo);
+    $$('#checklist .row').forEach(row=>{
+      if(!row.dataset.key) return;
+      const [si,ii]=row.dataset.key.split('-');
+      rec.items.push({
+        seccion: SRC[si].h,
+        item: SRC[si].i[ii],
+        estado: row.querySelector('.estado').value,
+        critico: row.querySelector('.critico').value,
+        foto: row.querySelector('.foto').value,
+        obs: row.querySelector('.obs').value
+      });
+    });
+    rec.alertas = rec.items.filter(x=> x.estado!=='OK' || x.critico==='si').length;
+    rec.lang = getLang();
+    return rec;
+  }
+  function loadToForm(rec){
+    $('#inpOdo').value = rec.odometro||'';
+    $('#selFuelCard').value = rec.fuelCard||'si';
+    // Estados por cada fila ya creada
+    const tipo = rec.tipo;
+    const SRC = itemsFor(tipo);
+    $$('#checklist .row').forEach(row=>{
+      if(!row.dataset.key) return;
+      const [si,ii]=row.dataset.key.split('-');
+      const it = rec.items.find(r=> r.seccion===SRC[si].h && r.item===SRC[si].i[ii]);
+      if(it){
+        row.querySelector('.estado').value = it.estado;
+        row.querySelector('.critico').value = it.critico;
+        row.querySelector('.foto').value = it.foto||'';
+        row.querySelector('.obs').value = it.obs||'';
+      }
+    });
+  }
+  function saveDraft(){ localStorage.setItem(currentKey(), JSON.stringify(captureForm())); toast(I18N[getLang()].borrador_ok); }
+  function loadDraft(){
+    try{
+      const raw=localStorage.getItem(currentKey()); if(!raw){ toast(I18N[getLang()].borrador_nook); return; }
+      startForm();
+      loadToForm(JSON.parse(raw));
+      toast(I18N[getLang()].borrador_load_ok);
+    }catch(e){ toast(I18N[getLang()].borrador_load_fail); }
+  }
+  $('#btnGuardarBorrador').onclick=saveDraft;
+
+  // ========= Guardar Inspección =========
+  function guardarInspeccion(){
+    const rec=captureForm();
+    db.inspecciones.unshift(rec);
+    saveDB();
+    actualizarKPIs();
+    renderTabla();
+    toast(I18N[getLang()].insp_guardada);
+  }
+  $('#btnGuardar').onclick=guardarInspeccion;
+
+  // ========= Generar PDF (como se ve) =========
+  async function generarPDFBlob(){
+    // Clon del contenedor para capturarlo tal cual
+    const node = $('#card-form');
+    const scale = window.devicePixelRatio || 2;
+
+    // Expandir todas las áreas para evitar scrolls internos
+    node.classList.add('print-mode');
+
+    const canvas = await html2canvas(node, {scale, useCORS:true, background:'#ffffff'});
+    const imgData = canvas.toDataURL('image/png');
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF('p','pt','a4');
+    const pageW = pdf.internal.pageSize.getWidth();
+    const pageH = pdf.internal.pageSize.getHeight();
+    const margin = 24;
+
+    const imgW = pageW - margin*2;
+    const imgH = canvas.height * imgW / canvas.width;
+
+    let y = margin;
+    if(imgH <= pageH - margin*2){
+      pdf.addImage(imgData,'PNG', margin, y, imgW, imgH);
+    } else {
+      // Particionar imagen en páginas
+      let sY = 0;
+      const pageImgH = pageH - margin*2;
+      const ratio = canvas.width / imgW; // px per pt
+      while(sY < canvas.height){
+        const pageCanvas = document.createElement('canvas');
+        pageCanvas.width = canvas.width;
+        pageCanvas.height = Math.min(canvas.height - sY, pageImgH * ratio);
+        const ctx = pageCanvas.getContext('2d');
+        ctx.drawImage(canvas, 0, sY, pageCanvas.width, pageCanvas.height, 0, 0, pageCanvas.width, pageCanvas.height);
+        const pageData = pageCanvas.toDataURL('image/png');
+        if(sY>0) pdf.addPage();
+        pdf.addImage(pageData,'PNG', margin, margin, imgW, pageCanvas.height/ratio);
+        sY += pageCanvas.height;
+      }
+    }
+
+    const tipo = $('#selTipo').value;
+    const id = $('#selId').value;
+    const empleado = $('#hdrEmpleado').value;
+    const fname = `PreTrip_${typeByKey[tipo].prefix}${id.replace(/\D/g,'')}_${empleado.replace(/\s+/g,'_')}.pdf`;
+
+    const blob = pdf.output('blob');
+    return { blob, filename: fname };
+  }
+
+  // ========= Compartir =========
+  function resumenTexto(rec){
+    const t = typeByKey[rec.tipo];
+    const tipoLabel = (rec.lang==='en'?t.en:t.es);
+    const head = `${I18N[rec.lang].brand}\nPre-Trip ${tipoLabel} · ${rec.id}\n${I18N[rec.lang].lbl_empleado}: ${rec.empleado}\n${I18N[rec.lang].lbl_sucursal}: ${rec.sucursal}\n${I18N[rec.lang].lbl_fecha_simple}: ${rec.fecha}\n${I18N[rec.lang].lbl_odo}: ${rec.odometro} mi\n${I18N[rec.lang].lbl_fuelcard}: ${rec.fuelCard==='si'?(rec.lang==='en'?'Yes':'Sí'):'No'}\n${I18N[rec.lang].alertas}: ${rec.alertas}\n`;
+    const body = rec.items.map(x=>`• [${x.seccion}] ${x.item} — ${x.estado}${x.critico==='si'?' (CRÍTICO/CRITICAL)':''}${x.obs?` — Obs: ${x.obs}`:''}`).join('\n');
+    return head+'\n'+body;
+  }
+
+  
+  function finishAndReturnHome(){
+    // limpiar overlays y menús
+    $$('.overlay').forEach(el=>el.remove());
+    // mostrar pantalla inicial (setup)
+    $$('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelector('[data-tab="inspeccion"]').classList.add('active');
+    ['inspeccion','admin','ayuda'].forEach(id=> $('#tab-'+id).classList.add('hidden'));
+    $('#tab-inspeccion').classList.remove('hidden');
+    // mostrar/ocultar cards
+    if($('#card-form')) $('#card-form').classList.add('hidden');
+    if($('#card-setup')) $('#card-setup').classList.remove('hidden');
+    // reset básico del formulario para nueva inspección
+    try{
+      if($('#hdrEmpleado')) $('#hdrEmpleado').value='';
+      if($('#hdrTipo')) $('#hdrTipo').value='';
+      if($('#hdrId')) $('#hdrId').value='';
+      if($('#hdrSucursal')) $('#hdrSucursal').value='';
+      if($('#hdrFecha')) $('#hdrFecha').value='';
+      if($('#inpOdo')) $('#inpOdo').value='';
+      if($('#selFuelCard')) $('#selFuelCard').value='si';
+      // reset selects a primera opción
+      const se = $('#selEmpleado'); if(se && se.options.length) se.selectedIndex=0;
+      const st = $('#selTipo'); if(st && st.options.length) st.selectedIndex=0;
+      loadVehiculoIds(); const si = $('#selId'); if(si && si.options.length) si.selectedIndex=0;
+      // limpiar checklist
+      if($('#checklist')) $('#checklist').innerHTML='';
+    }catch(e){ console.warn('finish reset error',e); }
+    // mostrar toast de éxito
+    toast(I18N[getLang()].insp_lista);
+  }
+
+async function finalizarYCompartir(){
+    const rec=captureForm();
+    db.inspecciones.unshift(rec); saveDB(); actualizarKPIs(); renderTabla();
+
+    postSaveAlerts(rec);
+
+    // Generar PDF
+    let pdfInfo;
+    try{
+      pdfInfo = await generarPDFBlob();
+    }catch(e){
+      console.error(e);
+      toast('No se pudo generar el PDF');
+      return;
+    }
+    const {blob, filename} = pdfInfo;
+    const file = new File([blob], filename, {type:'application/pdf'});
+    const url = URL.createObjectURL(blob);
+
+    const text = encodeURIComponent(resumenTexto(rec) + `\n\nPDF: ${url}`);
+    const subject = encodeURIComponent(`Pre-Trip ${typeByKey[rec.tipo].prefix}${rec.id.replace(/\D/g,'')} · ${rec.empleado}`);
+
+    // Compartir nativo si disponible
+    if(navigator.canShare && navigator.canShare({ files:[file] })){
+      try{
+        await navigator.share({
+          title: subject,
+          text: resumenTexto(rec),
+          files: [file]
+        });
+        // compartir nativo exitoso -> finalizar y volver al inicio
+        finishAndReturnHome();
+        return;
+      }catch(err){
+        // si cancela o falla, seguimos al menú manual
+        console.warn('navigator.share failed or cancelled', err);
+      }
+    }
+
+    // Menú manual (correo / WhatsApp / Descargar)
+    const overlay = document.createElement('div'); overlay.className='overlay';
+    const menu = document.createElement('div');
+    menu.className='card';
+    menu.style.position='fixed'; menu.style.left='50%'; menu.style.top='50%';
+    menu.style.transform='translate(-50%,-50%)';
+    menu.style.zIndex='999'; menu.style.maxWidth='560px';
+    menu.innerHTML = `
+      <h3>${I18N[getLang()].compartir_t}</h3>
+      <div class="grid">
+        <button class="btn primary" id="shEmail">${I18N[getLang()].abrir_correo}</button>
+        <button class="btn success" id="shWA">${I18N[getLang()].abrir_wa}</button>
+        <a class="btn secondary" id="shDL" download="${filename}" href="${url}">${I18N[getLang()].descargar_pdf}</a>
+        <button class="btn" id="shClose">${I18N[getLang()].cerrar}</button>
+        <small class="muted">
+          ${getLang()==='en'
+            ? 'On desktop, Email/WhatsApp may not attach files automatically. Use Download to attach manually.'
+            : 'En escritorio, Email/WhatsApp pueden no adjuntar archivos automáticamente. Use Descargar para adjuntar manualmente.'}
+        </small>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    document.body.appendChild(menu);
+
+    // Acciones: al pulsar cualquiera de los métodos de envío consideramos la inspección enviada
+    const btnEmail = document.getElementById('shEmail');
+    const btnWA = document.getElementById('shWA');
+    const btnDL = document.getElementById('shDL');
+    const btnClose = document.getElementById('shClose');
+
+    if(btnEmail) btnEmail.onclick = ()=>{
+      window.open(`mailto:?subject=${subject}&body=${text}`,'_blank');
+      menu.remove(); overlay.remove();
+      // dar tiempo a que se abra la app de correo y luego volver al inicio
+      setTimeout(()=> finishAndReturnHome(), 600);
+    };
+    if(btnWA) btnWA.onclick = ()=>{
+      window.open(`https://wa.me/?text=${text}`,'_blank');
+      menu.remove(); overlay.remove();
+      setTimeout(()=> finishAndReturnHome(), 600);
+    };
+    if(btnDL) btnDL.onclick = (e)=>{
+      // allow download to proceed; then finalize
+      menu.remove(); overlay.remove();
+      setTimeout(()=> finishAndReturnHome(), 600);
+    };
+    if(btnClose) btnClose.onclick = ()=>{ menu.remove(); overlay.remove(); };
+
+    // Nota: no mostramos el toast aquí inmediatamente; finishAndReturnHome() mostrará el mensaje al confirmar envío.
+  }
+  $('#btnFinalizarShare').onclick=finalizarYCompartir;
+
+  // ========= Admin =========
+  let chartTop=null;
+  function actualizarKPIs(){
+    $('#kpiInsps').textContent = db.inspecciones.length;
+    const alertas = db.inspecciones.reduce((a,r)=> a + (r.alertas||0), 0);
+    $('#kpiAlertas').textContent = alertas;
+  }
+  function buildChart(){
+    const ctx=$('#chartTop');
+    const counts={};
+    db.inspecciones.forEach(r=>{ const k=r.id; counts[k]=(counts[k]||0) + (r.alertas||0); });
+    const top=Object.entries(counts).sort((a,b)=> b[1]-a[1]).slice(0,10);
+    const labels=top.map(x=>x[0]); const data=top.map(x=>x[1]);
+    if(chartTop) chartTop.destroy();
+    chartTop = new Chart(ctx,{type:'bar',data:{labels,datasets:[{label:'Alertas por vehículo',data}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+  }
+
+  function renderTabla(){
+    const tbody=$('#tblInsps'); tbody.innerHTML='';
+    const q=($('#filtroTexto').value||'').toLowerCase();
+    const d=$('#filtroDesde').value? new Date($('#filtroDesde').value):null;
+    const h=$('#filtroHasta').value? new Date($('#filtroHasta').value+'T23:59:59'):null;
+    db.inspecciones.filter(r=>{
+      const s = `${r.empleado} ${r.tipo} ${r.id} ${r.sucursal}`.toLowerCase();
+      if(q && !s.includes(q)) return false;
+      const dt=new Date(r.ts);
+      if(d && dt<d) return false;
+      if(h && dt>h) return false;
+      return true;
+    }).slice(0,500).forEach((r,idx)=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML = `
+        <td>${new Date(r.ts).toLocaleString(getLang()==='en'?'en-US':'es-ES',{dateStyle:'medium', timeStyle:'short'})}</td>
+        <td>${r.empleado}</td>
+        <td>${(getLang()==='en'?typeByKey[r.tipo].en:typeByKey[r.tipo].es).toUpperCase()} ${r.id}</td>
+        <td>${r.sucursal}</td>
+        <td>${r.odometro||'-'}</td>
+        <td>${r.alertas>0?`<span class="badge ${r.alertas>0?'attn':'ok'}">${r.alertas}</span>`:'<span class="badge ok">0</span>'}</td>
+        <td>
+          <button class="btn secondary" data-view="${idx}">${I18N[getLang()].ver}</button>
+          <button class="btn danger" data-del="${idx}">${I18N[getLang()].eliminar}</button>
+        </td>`;
+      tbody.appendChild(tr);
+    });
+    // acciones
+    $$('button[data-view]').forEach(b=> b.onclick=()=> verDetalle(parseInt(b.dataset.view)) );
+    $$('button[data-del]').forEach(b=> b.onclick=()=> eliminarInspeccion(parseInt(b.dataset.del)) );
+  }
+  function verDetalle(idx){
+    const r=db.inspecciones[idx]; if(!r) return;
+    const overlay=document.createElement('div'); overlay.className='overlay';
+    const pre=document.createElement('div');
+    pre.className='card'; pre.style.position='fixed'; pre.style.left='50%'; pre.style.top='50%'; pre.style.transform='translate(-50%,-50%)'; pre.style.zIndex='999'; pre.style.maxWidth='840px'; pre.style.maxHeight='80vh'; pre.style.overflow='auto';
+    pre.innerHTML = `<h3>Inspección ${typeByKey[r.tipo].prefix}${r.id.replace(/\D/g,'')} ${r.id}</h3><pre style="white-space:pre-wrap">${resumenTexto(r)}</pre><div class="grid"><button class="btn secondary" id="dlgClose">${I18N[getLang()].cerrar}</button></div>`;
+    document.body.appendChild(overlay);
+    document.body.appendChild(pre);
+    $('#dlgClose').onclick=()=>{ pre.remove(); overlay.remove(); };
+  }
+  function eliminarInspeccion(idx){ if(!confirm(I18N[getLang()].confirmar_del)) return; db.inspecciones.splice(idx,1); saveDB(); renderTabla(); actualizarKPIs(); }
+
+  // Configuración y mantenimiento
+  function renderAdmin(){
+    actualizarKPIs(); buildChart(); renderTabla();
+    // combos
+    const allIds=[...db.vehiculos.pkup, ...db.vehiculos.vactor, ...db.vehiculos.tv,
+                  ...db.vehiculos.cisterna, ...db.vehiculos.excav, ...db.vehiculos.retro,
+                  ...db.vehiculos.grua, ...db.vehiculos.camioneta];
+    const sel=$('#mntVeh'); sel.innerHTML=''; allIds.forEach(id=>{ const o=document.createElement('option'); o.value=id; o.textContent=id; sel.appendChild(o); });
+    // config
+    $('#cfgOil').value = db.config.oilMiles;
+    $('#cfgTire').value = db.config.tireMiles;
+  }
+  $('#btnGuardarCfg').onclick=()=>{ db.config.oilMiles=Number($('#cfgOil').value||5000); db.config.tireMiles=Number($('#cfgTire').value||6000); saveDB(); toast(I18N[getLang()].guardar_config); };
+  $('#btnMntDone').onclick=()=>{
+    const id=$('#mntVeh').value; const tipo=$('#mntTipo').value;
+    const od = prompt(getLang()==='en'?'Odometer at maintenance':'Odómetro al realizar el mantenimiento', '0');
+    if(od===null) return; const odo=Number(od||0);
+    db.maint[tipo][id]= { ts: Date.now(), odometro: odo };
+    saveDB(); toast(getLang()==='en'?'Maintenance logged':'Mantenimiento registrado');
+  };
+
+  // Datos maestros
+  $('#btnEmpAdd').onclick=()=>{ const n=$('#empNombre').value.trim(); if(!n) return; db.empleados.push(n); saveDB(); loadEmpleadoOptions(); $('#empNombre').value=''; toast(getLang()==='en'?'Employee added':'Empleado agregado'); };
+  $('#btnEmpReset').onclick=()=>{ if(!confirm(I18N[getLang()].rest_demo_q)) return; db.empleados = DEMO_EMP.slice(); saveDB(); loadEmpleadoOptions(); toast(getLang()==='en'?'List restored':'Lista restaurada'); };
+  $('#btnVehAdd').onclick=()=>{ const t=$('#vehTipoAdm').value; const id=$('#vehIdAdm').value.trim().toUpperCase(); if(!id) return; if(!db.vehiculos[t].includes(id)) db.vehiculos[t].push(id); saveDB(); loadVehiculoIds(); toast(getLang()==='en'?'Vehicle added':'Vehículo agregado'); };
+  $('#btnLimpiarTodo').onclick=()=>{ if(!confirm(I18N[getLang()].borrar_todo_q)) return; localStorage.removeItem('fe_db'); Object.keys(localStorage).filter(k=>k.startsWith('draft:')).forEach(k=>localStorage.removeItem(k)); db=defaultState(); saveDB(); location.reload(); };
+
+  // Filtros tabla
+  ['#filtroTexto','#filtroDesde','#filtroHasta'].forEach(s=> $(s).addEventListener('input', renderTabla));
+
+  // ========= Alertas preventivas =========
+  function evaluarAlertas(rec){
+    const alerts=[];
+    rec.items.forEach(it=>{ if(it.estado!=='OK'){ alerts.push(`Ítem: ${it.item} — ${it.estado}${it.critico==='si'?' (CRÍTICO)':''}`); } });
+    const id=rec.id; const oil=db.maint.oil[id]; const tire=db.maint.tire[id];
+    if(oil && rec.odometro && (rec.odometro - (oil.odometro||0) >= db.config.oilMiles)) alerts.push(getLang()==='en'?'Oil change required':'Cambio de aceite requerido');
+    if(tire && rec.odometro && (rec.odometro - (tire.odometro||0) >= db.config.tireMiles)) alerts.push(getLang()==='en'?'Tire rotation required':'Rotación de neumáticos requerida');
+    return alerts;
+  }
+
+  // Mostrar alertas al guardar
+  function postSaveAlerts(rec){
+    const alerts = evaluarAlertas(rec);
+    if(alerts.length){
+      const overlay=document.createElement('div'); overlay.className='overlay';
+      const dlg=document.createElement('div'); dlg.className='card'; dlg.style.position='fixed'; dlg.style.left='50%'; dlg.style.top='50%'; dlg.style.transform='translate(-50%,-50%)'; dlg.style.zIndex='999'; dlg.style.maxWidth='640px';
+      dlg.innerHTML=`<h3>${I18N[getLang()].alertas_prev} ${rec.id}</h3><ul>${alerts.map(a=>`<li>${a}</li>`).join('')}</ul><div class="grid"><button class="btn secondary" id="alClose">${I18N[getLang()].cerrar}</button></div>`;
+      document.body.appendChild(overlay);
+      document.body.appendChild(dlg);
+      $('#alClose').onclick=()=>{ dlg.remove(); overlay.remove(); };
+    }
+  }
+
+  // ========= Inicialización =========
+  (function init(){
+    // idioma
+    setLang(getLang());
+    // setup
+    initSetupCard();
+    // listeners
+    $('#selTipo').addEventListener('change',()=>{ loadVehiculoIds(); });
+  })();
+  </script>
+
+  <!-- Modal de Login Admin -->
+  <div id="loginModal" class="overlay hidden">
+    <div class="login-box">
+      <h3>Login Administrador</h3>
+      <label>Usuario</label>
+      <input type="text" id="loginUser">
+      <label>Contraseña</label>
+      <input type="password" id="loginPass">
+      <button class="btn primary" id="btnLogin">Ingresar</button>
+      <button class="btn" id="btnCancel">Cancelar</button>
+      <p id="loginMsg" style="color:red;font-size:12px"></p>
+    </div>
+  </div>
+
+</body>
+
+<script>
+  // ====== Autenticación Admin (Local) ======
+  const LS_ADM_KEY = 'fe_admins';
+  const SS_ADM_USER = 'fe_admin_user';
+  let admins = JSON.parse(localStorage.getItem(LS_ADM_KEY)||'null') || [{user:'admin',pass:'1234'}];
+  const isLogged = ()=> !!sessionStorage.getItem(SS_ADM_USER);
+  const openLoginModal = ()=> { document.getElementById('loginModal').classList.remove('hidden'); document.getElementById('loginMsg').textContent=''; };
+  const closeLoginModal = ()=> document.getElementById('loginModal').classList.add('hidden');
+
+  document.getElementById('btnLogin').onclick = ()=>{
+    const u = document.getElementById('loginUser').value.trim();
+    const p = document.getElementById('loginPass').value.trim();
+    const ok = admins.find(a=>a.user===u && a.pass===p);
+    if(ok){
+      sessionStorage.setItem(SS_ADM_USER, u);
+      closeLoginModal();
+      // activar pestaña admin
+      $$('.tab').forEach(x=>x.classList.remove('active'));
+      document.querySelector('[data-tab="admin"]').classList.add('active');
+      ['inspeccion','admin','ayuda'].forEach(id=> $('#tab-'+id).classList.add('hidden'));
+      $('#tab-admin').classList.remove('hidden');
+      renderAdmin();
+    }else{
+      document.getElementById('loginMsg').textContent = 'Credenciales inválidas';
+    }
+  };
+  document.getElementById('btnCancel').onclick = ()=> closeLoginModal();
+
+  // Botones de gestión
+  const saveAdmins = ()=> localStorage.setItem(LS_ADM_KEY, JSON.stringify(admins));
+  const getUser = ()=> sessionStorage.getItem(SS_ADM_USER);
+
+  const btnChange = document.getElementById('btnChangePass');
+  if(btnChange){
+    btnChange.onclick = ()=>{
+      const u = getUser();
+      const oldP = (document.getElementById('oldPass')||{}).value||'';
+      const newP = (document.getElementById('newPass')||{}).value||'';
+      const a = admins.find(x=>x.user===u);
+      if(!a) return alert('Sesión inválida');
+      if(a.pass!==oldP) return alert('Contraseña actual incorrecta');
+      if(newP.length<3) return alert('Nueva contraseña demasiado corta');
+      a.pass = newP; saveAdmins(); alert('Contraseña actualizada');
+    };
+  }
+  const btnAdd = document.getElementById('btnAddAdmin');
+  if(btnAdd){
+    btnAdd.onclick = ()=>{
+      const u = (document.getElementById('newUser')||{}).value||'';
+      const p = (document.getElementById('newUserPass')||{}).value||'';
+      if(!u || !p) return alert('Usuario y contraseña requeridos');
+      if(admins.find(x=>x.user===u)) return alert('El usuario ya existe');
+      admins.push({user:u, pass:p}); saveAdmins(); alert('Administrador agregado');
+    };
+  }
+</script>
+
+</html>
